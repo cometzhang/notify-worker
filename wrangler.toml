@@ -1,4 +1,4 @@
-name = "notify-worker-custom"
+name = "notify-worker"
 main = "index.js"
 compatibility_date = "2026-04-20"
 
