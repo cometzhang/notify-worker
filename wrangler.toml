@@ -1,0 +1,11 @@
+name = "notify-worker-custom"
+main = "index.js"
+compatibility_date = "2026-04-20"
+
+[[kv_namespaces]]
+binding = "SUBSCRIPTIONS_KV"
+id = "please_replace_with_your_kv_namespace_id"
+preview_id = "please_replace_with_your_preview_kv_namespace_id"
+
+[triggers]
+crons = ["* * * * *"]
