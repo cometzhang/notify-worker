@@ -1,11 +1,1 @@
-name = "notify-worker"
-main = "index.js"
-compatibility_date = "2026-04-20"
 
-[[kv_namespaces]]
-binding = "SUBSCRIPTIONS_KV"
-id = "notify-worker"
-preview_id = "notify-worker"
-
-[triggers]
-crons = ["* * * * *"]
