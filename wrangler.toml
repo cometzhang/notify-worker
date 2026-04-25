@@ -1,0 +1,14 @@
+name = "notify-worker"
+main = "index.js"
+compatibility_date = "2024-01-01"
+
+[observability]
+enabled = true
+
+[[kv_namespaces]]
+binding = "SUBSCRIPTIONS_KV"
+id = "<YOUR_KV_NAMESPACE_ID>"
+
+[vars]
+ADMIN_USERNAME = "admin"
+ADMIN_PASSWORD = "password"
