@@ -308,6 +308,7 @@ class="text-lg font-bold text-primary">事件列表</h2>
          起止时间 <i class="fas fa-sort-up ml-1 text-indigo-500" title="按到期时间升序排列"></i>
             </th>
             <th scope="col" class="px-6 py-3 text-left text-sm font-bold text-primary uppercase tracking-wider">状态</th>
+            <th scope="col" class="px-6 py-3 text-left text-sm font-bold text-primary uppercase tracking-wider">下次推送</th>
             <th scope="col" class="px-6 py-3 text-right text-sm font-bold text-primary uppercase tracking-wider">操作</th>
           </tr>
         </thead>
@@ -634,38 +635,66 @@ const expiryDateLine = '<div class="text-sm font-bold text-primary">到期: ' + 
           const startDateLine = startDateFormatted ?
 '<div class="text-xs font-bold text-primary mt-1">开始: ' + startDateFormatted + '</div>' : '';
 
-          let statusButtonHtml;
+let statusButtonHtml;
 if (subscription.isActive) {
               statusButtonHtml = '<button class="toggle-status bg-transparent hover:bg-yellow-50 dark:hover:bg-gray-700 text-yellow-600 dark:text-yellow-400 px-2 py-1 rounded-md text-xs font-medium" data-id="' + subscription.id + '" data-action="deactivate">停用</button>';
 } else {
               statusButtonHtml = '<button class="toggle-status bg-transparent hover:bg-green-50 dark:hover:bg-gray-700 text-green-600 dark:text-green-400 px-2 py-1 rounded-md text-xs font-medium" data-id="' + subscription.id + '" data-action="activate">启用</button>';
 }
+
+          // 计算下次推送时间
+          let nextPushText = '-';
+          const now = new Date();
+          if (subscription.isActive !== false) {
+            const expiry = new Date(subscription.expiryDate);
+            if (expiry > now) {
+              // 未到期，显示到期时间
+              nextPushText = formatToLocalDate(expiry) + ' (到期)';
+            } else if (subscription.autoRenew !== false) {
+              // 已到期但自动续订，计算下一个周期
+              let nextDate = new Date(expiry);
+              const periodValue = subscription.periodValue || 1;
+              while (nextDate <= now) {
+                if (subscription.periodUnit === 'day') nextDate.setDate(nextDate.getDate() + periodValue);
+                else if (subscription.periodUnit === 'week') nextDate.setDate(nextDate.getDate() + periodValue * 7);
+                else if (subscription.periodUnit === 'month') nextDate.setMonth(nextDate.getMonth() + periodValue);
+                else if (subscription.periodUnit === 'year') nextDate.setFullYear(nextDate.getFullYear() + periodValue);
+              }
+              nextPushText = formatToLocalDate(nextDate) + ' (续期)';
+            } else {
+              nextPushText = '已过期';
+            }
+          }
+
           const actionsHtml = \`
             <div class="flex items-center justify-end space-x-2">
                 <button class="edit bg-transparent hover:bg-gray-100 dark:hover:bg-gray-700 text-primary px-2 py-1 rounded-md text-xs font-medium" data-id="\${subscription.id}">编辑</button>
                 \${statusButtonHtml}
-                <button class="delete bg-transparent hover:bg-red-50 dark:hover:bg-gray-700 text-red-600 dark:text-red-400 px-2 py-1 rounded-md text-xs font-medium" 
+                <button class="delete bg-transparent hover:bg-red-50 dark:hover:bg-gray-700 text-red-600 dark:text-red-400 px-2 py-1 rounded-md text-xs font-medium"
 data-id="\${subscription.id}">删除</button>
             </div>
           \`;
-row.innerHTML = 
-            '<td class="px-6 py-4">' + 
+row.innerHTML =
+            '<td class="px-6 py-4">' +
               '<div class="text-sm font-bold text-primary">' + safeName + '</div>' +
               notesHtml +
             '</td>' +
-             '<td class="px-6 py-4 whitespace-nowrap">' + 
-              
-'<div class="text-sm font-bold text-primary">' + 
-                '<i class="fas fa-tag mr-1"></i>' + (subscription.customType || '其他') + 
+             '<td class="px-6 py-4 whitespace-nowrap">' +
+
+'<div class="text-sm font-bold text-primary">' +
+                '<i class="fas fa-tag mr-1"></i>' + (subscription.customType || '其他') +
               '</div>' +
             '</td>' +
-             '<td class="px-6 py-4 whitespace-nowrap">' + 
+             '<td class="px-6 py-4 whitespace-nowrap">' +
               expiryDateLine +
-         
+
       startDateLine +
               bottomRowHtml +
             '</td>' +
              '<td class="px-6 py-4 whitespace-nowrap">' + statusHtml + '</td>' +
+             '<td class="px-6 py-4 whitespace-nowrap">' +
+               '<div class="text-xs font-bold text-primary">' + nextPushText + '</div>' +
+             '</td>' +
              '<td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-right">' + actionsHtml + '</td>';
 tbody.appendChild(row);
         });
